@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kairozen Voice — បំប្លែងអក្សរទៅជាសំឡេង</title>
+<meta name="description" content="បំប្លែងអក្សរទៅជាសំឡេងភាសាខ្មែរ និងភាសាផ្សេងៗទៀត ដោយឥតគិតថ្លៃ">
+
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-180.png') }}">
+<meta name="theme-color" content="#0E2A26">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Khmer:wght@400;600;700&family=Battambang:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="1" y="1" width="30" height="30" rx="8" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M9 12v8M13 8v16M17 12v8M21 10v12M25 14v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <div class="brand-text">
+      <span class="brand-name">KAIROZEN</span>
+      <span class="brand-sub">VOICE STUDIO</span>
+    </div>
+  </div>
+  <div class="topbar-tag">EDGE-TTS · ឥតគិតថ្លៃ</div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">អក្សរ → សំឡេង · ១១ ភាសា</p>
+    <h1 class="hero-title">
+      <span class="kh-line">សរសេរអក្សរ</span>
+      <span class="kh-line accent">ស្តាប់ជាសំឡេង</span>
+    </h1>
+    <p class="hero-desc">វាយអក្សរខ្មែរ ឬភាសាផ្សេងទៀត ប្រព័ន្ធនឹងសម្គាល់ភាសាដោយស្វ័យប្រវត្តិ ហើយបំប្លែងជាសំឡេងធម្មជាតិក្នុងប៉ុន្មានវិនាទី។</p>
+  </section>
+
+  <section class="studio" aria-label="Text to speech studio">
+    <div class="panel input-panel">
+      <div class="panel-head">
+        <span class="panel-label">01 — អត្ថបទ</span>
+        <span class="char-count"><span id="charCount">0</span> / {{ max_chars }}</span>
+      </div>
+
+      <textarea
+        id="textInput"
+        placeholder="សាកល្បងវាយថា៖ សួស្តី! នេះជាការសាកល្បងបំប្លែងអក្សរទៅជាសំឡេង។"
+        maxlength="{{ max_chars }}"
+        autofocus></textarea>
+
+      <div class="detect-row">
+        <span class="detect-dot" id="detectDot"></span>
+        <span id="detectLabel">កំពុងរង់ចាំអក្សរ…</span>
+      </div>
+    </div>
+
+    <div class="panel control-panel">
+      <div class="panel-head">
+        <span class="panel-label">02 — សំឡេង</span>
+      </div>
+
+      <div class="field">
+        <label for="voiceSelect">ជ្រើសរើសសំឡេង</label>
+        <div class="select-wrap">
+          <select id="voiceSelect">
+            <option value="auto">🪄 ស្វ័យប្រវត្តិ (តាមភាសាដែលរកឃើញ)</option>
+            {% for key, v in voices.items() %}
+            <option value="{{ key }}">{{ v.flag }} {{ v.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="rateSlider">ល្បឿន <span class="field-value" id="rateValue">0%</span></label>
+          <input type="range" id="rateSlider" min="-50" max="50" value="0" step="5">
+        </div>
+        <div class="field">
+          <label for="pitchSlider">សំឡេងខ្ពស់/ទាប <span class="field-value" id="pitchValue">0Hz</span></label>
+          <input type="range" id="pitchSlider" min="-50" max="50" value="0" step="5">
+        </div>
+      </div>
+
+      <button id="generateBtn" class="generate-btn">
+        <span class="btn-label">បង្កើតសំឡេង</span>
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div id="errorBox" class="error-box" hidden></div>
+    </div>
+  </section>
+
+  <section class="output-section" id="outputSection" hidden>
+    <div class="panel output-panel">
+      <div class="panel-head">
+        <span class="panel-label">03 — លទ្ធផល</span>
+      </div>
+      <div class="player-row">
+        <button id="playBtn" class="play-btn" aria-label="Play">
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+        <canvas id="waveCanvas" width="600" height="64"></canvas>
+        <a id="downloadLink" class="download-btn" download="kairozen-voice.mp3">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+      <audio id="audioPlayer" hidden></audio>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>Kairozen Voice Studio</span>
+  <span class="dot">·</span>
+  <span>ដំណើរការដោយ Microsoft Edge Neural TTS</span>
+</footer>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
